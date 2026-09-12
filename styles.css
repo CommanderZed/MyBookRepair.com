@@ -1,0 +1,126 @@
+:root {
+  --cream: #f4ede0;
+  --paper: #faf6ee;
+  --parchment: #e8dcc8;
+  --ink: #3c2415;
+  --brown: #4a3224;
+  --ring: #c9c4bb;
+  --muted: #7a6a5a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--paper) 0%, var(--cream) 55%, var(--parchment) 100%);
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3.5rem 1.5rem 4rem;
+}
+
+.logo {
+  width: min(220px, 52vw);
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+  margin-bottom: 1.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--cream);
+  box-shadow: 0 12px 28px rgba(60, 36, 21, 0.1);
+}
+
+h1 {
+  margin: 0;
+  font-family: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
+  font-size: clamp(2.4rem, 7vw, 4.15rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  color: var(--brown);
+}
+
+.tagline {
+  max-width: 36rem;
+  margin: 1rem 0 0;
+  color: var(--brown);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.sep {
+  display: inline-block;
+  margin: 0 0.55rem;
+  color: var(--ring);
+  font-style: normal;
+}
+
+.instagram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-top: 1.6rem;
+  color: var(--brown);
+  border: 1px solid var(--ring);
+  border-radius: 50%;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.instagram svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.instagram:hover,
+.instagram:focus-visible {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.45);
+  border-color: var(--brown);
+  outline: none;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding-top: 2.5rem;
+  }
+
+  .logo {
+    width: min(176px, 58vw);
+  }
+}
