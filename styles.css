@@ -447,6 +447,19 @@ h3 {
   border: 1px solid var(--line);
 }
 
+.card .diagram {
+  display: block;
+  margin-top: 16px;
+}
+
+.case-gallery img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
 ul.plain {
   padding-left: 24px;
 }
