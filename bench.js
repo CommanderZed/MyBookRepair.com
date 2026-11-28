@@ -10,7 +10,7 @@
     Completed: "#059669",
     "Next in Line": "#6b7280"
   };
-  var FILTERS = ["All Books", "In Progress", "Waiting on Client", "Completed"];
+  var FILTERS = ["All Books", "In Progress", "Next in Line", "Waiting on Client", "Completed"];
 
   var listEl = document.querySelector("[data-bench-list]");
   var filtersEl = document.querySelector("[data-bench-filters]");
@@ -75,7 +75,7 @@
   }
 
   function counts() {
-    var tally = { "All Books": books.length, "In Progress": 0, "Waiting on Client": 0, Completed: 0 };
+    var tally = { "All Books": books.length, "In Progress": 0, "Next in Line": 0, "Waiting on Client": 0, Completed: 0 };
     books.forEach(function (book) {
       if (tally[book.status] != null) tally[book.status] += 1;
     });
