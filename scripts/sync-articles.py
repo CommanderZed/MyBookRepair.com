@@ -117,7 +117,22 @@ def inline(text):
     escaped = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escaped)
     return escaped
 
-def render_markdown(body, title):
+def image_tag(filename, alt):
+    return (
+        f'<img src="../images/articles/{html.escape(filename, quote=True)}" '
+        f'alt="{html.escape(alt, quote=True)}" loading="lazy">'
+    )
+
+def cover_image(article):
+    cover_name = f"{article['slug']}-cover.jpg"
+    for image in article["saved_images"]:
+        if image["file"] == cover_name:
+            return image
+    return article["saved_images"][0] if article["saved_images"] else None
+
+def render_markdown(body, title, images, skip_files):
+    alts = {image["file"]: image["alt"] for image in images}
+    used = set()
     html_parts = []
     paragraph = []
     skipped_title = False
@@ -146,6 +161,17 @@ def render_markdown(body, title):
             continue
         if line.startswith("*More from the bench:"):
             continue
+        image = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", line)
+        if image:
+            flush()
+            filename = image.group(2).rsplit("/", 1)[-1]
+            if filename in skip_files:
+                used.add(filename)
+                continue
+            alt = alts.get(filename) or image.group(1)
+            used.add(filename)
+            html_parts.append(image_tag(filename, alt))
+            continue
         heading = re.match(r"^(#{1,3})\s+(.*)$", line)
         if heading:
             flush()
@@ -160,7 +186,7 @@ def render_markdown(body, title):
             continue
         paragraph.append(line)
     flush()
-    return "\n".join(html_parts)
+    return "\n".join(html_parts), used
 
 def long_date(iso_date):
     parsed = datetime.strptime(iso_date, "%Y-%m-%d")
@@ -193,8 +219,8 @@ def write_listing(pre, post, articles):
         cards = []
         for article in articles:
             image = ""
-            if article["saved_images"]:
-                first = article["saved_images"][0]
+            first = cover_image(article)
+            if first:
                 image = f'<img src="images/articles/{html.escape(first["file"], quote=True)}" alt="{html.escape(first["alt"], quote=True)}" loading="lazy">'
             cards.append(
                 "\n".join([
@@ -226,13 +252,18 @@ def write_article(pre, post, article):
     description = article.get("meta_description") or article.get("summary") or ""
     summary = re.sub(r"^In short:\s*", "", article.get("summary") or "", flags=re.I)
     author = article.get("author") or "Ruth, My Book Repair"
-    first = article["saved_images"][0] if article["saved_images"] else None
+    first = cover_image(article)
     image_url = f"{SITE}/images/articles/{first['file']}" if first else f"{SITE}/assets/og.jpg"
     image_alt = first["alt"] if first else "My Book Repair"
-    images_html = "\n".join(
-        f'<img src="../images/articles/{html.escape(image["file"], quote=True)}" alt="{html.escape(image["alt"], quote=True)}" loading="lazy">'
+    skip_files = {first["file"]} if first else set()
+    body_html, used = render_markdown(article["body"], title, article["saved_images"], skip_files)
+    used.update(skip_files)
+    leftovers = "\n".join(
+        image_tag(image["file"], image["alt"])
         for image in article["saved_images"]
+        if image["file"] not in used
     )
+    cover_html = image_tag(first["file"], first["alt"]) if first else ""
     share = (
         f'<p class="share-links">'
         f'<a href="https://www.facebook.com/sharer/sharer.php?u={html.escape(page_url, quote=True)}" target="_blank" rel="noopener noreferrer">Facebook</a>'
@@ -258,8 +289,9 @@ def write_article(pre, post, article):
 {share}
 {summary_html}
 <div class="article-body">
-{images_html}
-{render_markdown(article["body"], title)}
+{cover_html}
+{body_html}
+{leftovers}
 </div>
 <p>Have a book that needs repair? <a href="../contact.html">Contact</a></p>
 <p><a href="../from-the-bench.html">From the Bench</a></p>
