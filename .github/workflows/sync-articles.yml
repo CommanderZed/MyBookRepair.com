@@ -1,0 +1,31 @@
+name: Sync From the Bench
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python3 scripts/sync-articles.py
+      - name: Publish article changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- from-the-bench.html from-the-bench images/articles sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No article changes"
+          else
+            git commit -m "Publish scheduled From the Bench articles."
+            git push
+          fi
