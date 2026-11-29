@@ -1,5 +1,12 @@
 const toggle = document.querySelector(".menu-toggle");
 const nav = document.querySelector("#site-nav");
+const header = document.querySelector("header.site");
+
+if (header) {
+  const setSlim = () => header.classList.toggle("is-slim", window.scrollY > 8);
+  setSlim();
+  window.addEventListener("scroll", setSlim, { passive: true });
+}
 
 if (toggle && nav) {
   toggle.addEventListener("click", () => {

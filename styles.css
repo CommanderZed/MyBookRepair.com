@@ -63,9 +63,37 @@ img {
 }
 
 header.site {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   background: var(--ink);
   color: var(--cream);
   padding: 18px 0 0;
+}
+
+header.site.is-slim {
+  padding-top: 6px;
+}
+
+header.site.is-slim .tagline {
+  display: none;
+}
+
+header.site.is-slim .brand-link img {
+  width: 40px;
+  height: 40px;
+}
+
+header.site.is-slim .site-title {
+  font-size: 1.45rem;
+}
+
+header.site.is-slim .header-bar {
+  margin-bottom: 4px;
+}
+
+header.site.is-slim nav.site {
+  padding-bottom: 8px;
 }
 
 .header-bar {
@@ -592,6 +620,32 @@ footer.site p {
   header.site .tagline {
     font-size: 0.95rem;
     line-height: 1.25;
+  }
+
+  header.site.is-slim {
+    padding-top: 4px;
+  }
+
+  header.site.is-slim .header-bar {
+    padding-bottom: 4px;
+    margin-bottom: 0;
+  }
+
+  header.site.is-slim .brand-link {
+    gap: 8px;
+  }
+
+  header.site.is-slim .brand-link img {
+    width: 28px;
+    height: 28px;
+  }
+
+  header.site.is-slim .site-title {
+    font-size: 1.15rem;
+  }
+
+  header.site.is-slim .menu-toggle {
+    padding: 6px 10px;
   }
 
   .steps {
