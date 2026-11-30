@@ -9,6 +9,7 @@ date is still in the future are left unpublished.
 import html
 import json
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -52,15 +53,22 @@ def download(file_id):
 def shrink_image(path):
     if path.stat().st_size <= 200_000:
         return
-    for edge, quality in ((1600, 60), (1200, 50)):
-        subprocess.run(
-            ["sips", "-Z", str(edge), "-s", "format", "jpeg", "-s", "formatOptions", str(quality), str(path), "--out", str(path)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        )
-        if path.stat().st_size <= 200_000:
-            return
+    # sips ships with macOS only. The sync job runs on Ubuntu, where this
+    # call raises FileNotFoundError before the Pillow fallback below.
+    sips = shutil.which("sips")
+    if sips:
+        for edge, quality in ((1600, 60), (1200, 50)):
+            try:
+                subprocess.run(
+                    [sips, "-Z", str(edge), "-s", "format", "jpeg", "-s", "formatOptions", str(quality), str(path), "--out", str(path)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    check=False,
+                )
+            except FileNotFoundError:
+                break
+            if path.stat().st_size <= 200_000:
+                return
     try:
         from PIL import Image
     except ImportError:
